@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=ubuntu:22.04
+ARG BASE_IMAGE=ubuntu:24.04
 FROM $BASE_IMAGE AS build
 
 ENV USER="core" \
@@ -31,7 +31,7 @@ ENV USER="core" \
                  xorg-dev \
                  libcairo2-dev \
                  libgtk-3-dev" \
-    EMACS_BUILD_DEPS="libgccjit-11-dev \
+    EMACS_BUILD_DEPS="libgccjit-13-dev \
                       libm17n-0 \
                       libgif-dev \
                       libotf-dev \
@@ -48,7 +48,8 @@ ENV USER="core" \
                       libgtk-3-0 \
                       libharfbuzz-dev \
                       libjpeg-dev \
-                      libpng-dev" \
+                      libpng-dev \
+                      libwebp-dev" \
     MOSH_BUILD_DEPS="libncurses-dev \
                      libssl-dev \
                      libprotobuf-dev"
@@ -197,7 +198,8 @@ COPY conf/bash_profile /home/$USER/.bash_profile
 COPY conf/JetBrainsMono.ttf /usr/local/share/fonts/
 COPY conf/emacs /home/$USER/.emacs
 
-RUN useradd -u $UID -s /bin/bash $USER && \
+RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi && \
+    useradd -u $UID -s /bin/bash $USER && \
     adduser $USER sudo && \
     echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers && \
     #
@@ -206,7 +208,7 @@ RUN useradd -u $UID -s /bin/bash $USER && \
     touch /home/$USER/.hushlogin && \
     #
     mkdir /run/user/$UID && \
-    mkdir /run/xpra && \
+    mkdir -p /run/xpra && \
     chmod 775 /run/xpra && \
     chown -R $USER:$USER /run/xpra && \
     chown -R $USER:$USER /run/user/$UID && \
